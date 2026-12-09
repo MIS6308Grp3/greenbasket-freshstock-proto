@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreshStock Prototype</title>
+<meta name="description" content="Clickable class prototype of FreshStock, an agentic AI-assisted store inventory system for a fictional supermarket. Sample data only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20136%20140%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%220%22%20y%3D%2298%22%20width%3D%2262%22%20height%3D%2242%22%20rx%3D%225%22%20fill%3D%22%232E5339%22/%3E%3Crect%20x%3D%2268%22%20y%3D%2298%22%20width%3D%2262%22%20height%3D%2242%22%20rx%3D%225%22%20fill%3D%22%23D9A441%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2250%22%20width%3D%2262%22%20height%3D%2242%22%20rx%3D%225%22%20fill%3D%22%232E5339%22/%3E%3Cpath%20d%3D%22M8%20119H54M76%20119H122M42%2071H88%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M66%2048Q64%206%20112%202Q116%2044%2066%2048Z%22%20fill%3D%22%238DBF5A%22%20stroke%3D%22%232E5339%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M66%2048L103%2013%22%20stroke%3D%22%232E5339%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working store app, calm and exact, sample data labelled once.
+   IDEA: the screens a grocery store manager and dock clerk would really use, after the report wireframes.
+   PICTURE: the live app itself; handheld screens drawn as phone-width panels.
+   COLOUR and TYPE: deep green bar, light green panels, gold for rows that need attention; Inter.
+   LAYOUT: tab bar, one working view per tab, details beside lists on wide screens, stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111712);--ink:light-dark(#1c231e,#e6ede7);--mute:light-dark(#5f6b62,#a3b0a6);--g:#2E5339;--g2:light-dark(#5E8C61,#8DBF5A);--tint:light-dark(#EEF3EA,#1c271f);--line:light-dark(#C9D6C3,#33463a);--gold:#D9A441;--gt:light-dark(#FBF1D9,#3a311c);--red:light-dark(#A8321F,#ff8a73);--ok:light-dark(#2E6B3E,#8DBF5A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}h2{font-size:20px}h3{font-size:16px}
+button,input,select{font:inherit;font-size:15px}
+button{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid var(--g);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+button.p{background:var(--g);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px}
+.mute{color:var(--mute)}.sm{font-size:13px}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--tint);color:var(--ink)}
+.pill.w{background:var(--gold);color:#1c231e}.pill.r{background:var(--red);color:#fff}.pill.k{background:var(--g);color:#fff}
+pre,.scroll{overflow-x:auto}.nw{white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff;padding:12px max(3vw,16px) 0}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand .logo{display:flex;align-items:center;gap:8px}.brand .mark{flex:none}
+.brand b{font-size:21px}.brand span{opacity:.85;font-size:14px}
+.brand .who{margin-left:auto;font-size:14px;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px}
+nav a{flex:none;white-space:nowrap;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:14.5px;opacity:.85}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a .c{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--gold);color:#1c231e;font-size:12px;text-align:center}
+.note{padding:8px max(3vw,16px);font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.note button{min-height:32px;font-size:13px;margin-left:auto}
+main{padding:20px max(3vw,16px) 48px;max-width:1240px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="top">
+  <div class="brand"><span class="logo"><svg class="mark" width="30" height="31" viewBox="0 0 136 140" aria-hidden="true"><rect x="0" y="98" width="62" height="42" rx="5" fill="#EAF0E8"/><rect x="68" y="98" width="62" height="42" rx="5" fill="#D6A545"/><rect x="34" y="50" width="62" height="42" rx="5" fill="#EAF0E8"/><path d="M8 119H54M76 119H122M42 71H88" stroke="#2E5339" stroke-width="3" stroke-linecap="round"/><path d="M66 48Q64 6 112 2Q116 44 66 48Z" fill="#8DBF5A" stroke="#FFFFFF" stroke-width="2"/><path d="M66 48L103 13" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg><b>FreshStock</b></span><span>GreenBasket Market, Store 014</span><span class="who" id="who">Store Manager</span></div>
+  <nav id="nav">
+    <a href="#approvals" data-v="approvals">Approval queue<span class="c" id="c-approvals"></span></a>
+    <a href="#receive" data-v="receive">Receive delivery</a>
+    <a href="#exceptions" data-v="exceptions">Exceptions and claims<span class="c" id="c-exceptions"></span></a>
+    <a href="#putaway" data-v="putaway">Put away<span class="c" id="c-putaway"></span></a>
+    <a href="#count" data-v="count">Cycle count</a>
+    <a href="#ai-log" data-v="ai-log">AI log</a>
+  </nav>
+</header>
+<div class="note"><span>Prototype with sample data. AI replies are simulated with fixed answers in the Section 10 JSON formats; the rules and calculations follow Section 15.</span><button id="reset">Reset demo</button></div>
+
+<main>
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;background:var(--tint)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--tint)}tr.sel td{outline:0;background:var(--tint)}
+tr.att td{background:var(--gt)}
+.panel{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h3{margin-bottom:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lines{margin:8px 0 0;padding:0 4px 0 0;list-style:none;max-height:56vh;overflow:auto}
+.hand a,.cap a{color:var(--g2)}
+.lines li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lines .r{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.lines input{width:72px;text-align:right}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.msg.w{background:var(--gt);border-color:var(--gold)}.msg.e{border-color:var(--red);color:var(--red)}
+.cap{margin:6px 0 12px;font-size:13px;color:var(--mute)}
+</style>
+<section class="view" id="v-approvals">
+  <h2>Requests waiting for approval</h2>
+  <p class="cap">Sorted by vendor order cutoff. Requests land here only when they are over the $5,000 limit or the AI marked the forecast as low confidence (UC-06).</p>
+  <div class="split">
+    <div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Request</th><th>Vendor</th><th class="num">Lines</th><th class="num">Total</th><th>Confidence</th><th>Cutoff</th><th>Why here</th></tr></thead><tbody id="pr-rows"></tbody></table></div>
+      <h3 style="margin:26px 0 6px">Decisions and purchase orders</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Request</th><th>Decision</th><th>Purchase order (UC-07)</th></tr></thead><tbody id="po-rows"></tbody></table></div>
+    </div>
+    <aside class="panel" id="pr-detail"></aside>
+  </div>
+</section>
+
+<style>
+.hand{max-width:440px;margin:0 auto;border:2px solid var(--g);border-radius:28px;padding:14px 14px 18px;background:var(--bg)}
+.hh{background:var(--g);color:#fff;border-radius:16px;padding:14px 16px}.hh h2{font-size:19px}.hh p{margin:2px 0 0;font-size:13.5px;opacity:.9}
+.card{border:1px solid var(--line);background:var(--tint);border-radius:12px;padding:12px 14px;margin-top:12px}
+.card.att{background:var(--gt);border-color:var(--gold)}.card.done{opacity:.6}
+.card h4{margin:0 0 6px;font-size:15.5px;display:flex;justify-content:space-between;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{font-size:12.5px;color:var(--mute);display:grid;gap:2px}
+.grid2 input,.grid2 select{width:100%}
+.recv{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.recv{grid-template-columns:1fr}}
+.wide{width:100%;margin-top:8px}
+</style>
+<section class="view" id="v-receive">
+  <div class="recv">
+    <div class="hand">
+      <div class="hh"><h2>Receive delivery</h2><p id="rc-sub"></p></div>
+      <div id="rc-lines"></div>
+      <div class="bar"><button id="rc-sample">Fill sample scans</button><button id="rc-inv">Scan invoice</button></div>
+      <button class="p wide" id="rc-submit">Submit receiving</button>
+      <div id="rc-msg"></div>
+    </div>
+    <div>
+      <h2>Three-way match result (UC-10)</h2>
+      <p class="cap">The in-house system compares the purchase order, the receiving record and the invoice line by line. Quantities must match exactly and unit cost within 1%. The AI only writes the explanation for a failed line.</p>
+      <div id="match"><p class="mute">Submit the receiving record to run the match.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-exceptions">
+  <h2>Exceptions and vendor claims</h2>
+  <p class="cap">The AI classifies each exception, works out the claim amount and drafts the claim (UC-11). Claims over $250 wait for the Store Manager.</p>
+  <div id="ex-list"><p class="mute">No exceptions yet. Receive the sample delivery first.</p></div>
+</section>
+
+<section class="view" id="v-putaway">
+  <div class="hand">
+    <div class="hh"><h2>Put away tasks</h2><p>Cooler and freezer items first</p></div>
+    <div id="pa-list"><p class="mute" style="padding:12px 4px">No tasks yet. Tasks appear after a delivery is received and matched.</p></div>
+    <p class="sm mute" style="margin:12px 4px 0">Type or scan the location label. A wrong label shows an error and asks for a rescan.</p>
+  </div>
+</section>
+
+<section class="view" id="v-count">
+  <h2>Daily cycle count</h2>
+  <p class="cap">Tolerance is the larger of 1 unit and 2% of the system quantity. A gap that stays after a recount needs the Store Manager's approval and a reason code (UC-13).</p>
+  <div class="bar" style="margin:0 0 12px"><button id="cc-sample">Fill sample counts</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Location</th><th class="num">System qty</th><th>Count</th><th>Recount</th><th>Status</th><th>Next step</th></tr></thead><tbody id="cc-rows"></tbody></table></div>
+</section>
+
+<style>
+.log{border:1px solid var(--line);border-radius:10px;margin-top:12px;overflow:hidden}
+.log summary{padding:10px 14px;cursor:pointer;background:var(--tint);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre{margin:0;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<section class="view" id="v-ai-log">
+  <h2>AI log</h2>
+  <p class="cap">Every AI call with its use case and JSON reply. In the real system these come from the LLM service and are checked against the format before use (Section 10.11).</p>
+  <div id="log"></div>
+</section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const now = () => { const d = new Date(); return d.toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'}); };
+const APPROVAL_LIMIT = 5000, CLAIM_LIMIT = 250, COST_HOLD = 0.05, MATCH_COST = 0.01, CHILL = 41, FROZEN = 0;
+
+/* ---------- sample data ---------- */
+const ITEMS = {
+  milk2: {n: '2% Milk 1 gal', zone: 'Cooler', cost: 16.80}, wmilk: {n: 'Whole Milk 1 gal', zone: 'Cooler', cost: 17.40},
+  yog: {n: 'Greek Yogurt 32 oz', zone: 'Cooler', cost: 27.00}, cott: {n: 'Cottage Cheese 16 oz', zone: 'Cooler', cost: 22.80},
+  butr: {n: 'Butter 1 lb', zone: 'Cooler', cost: 38.40}, ched: {n: 'Shredded Cheddar 8 oz', zone: 'Cooler', cost: 29.00},
+  sour: {n: 'Sourdough Loaf', zone: 'Ambient', cost: 24.00}, wht: {n: 'White Sandwich Bread', zone: 'Ambient', cost: 18.60},
+  bag: {n: 'Plain Bagels 6 pk', zone: 'Ambient', cost: 21.00}, rye: {n: 'Rye Bread', zone: 'Ambient', cost: 22.20},
+  bun: {n: 'Hamburger Buns 8 pk', zone: 'Ambient', cost: 19.20}, crs: {n: 'Butter Croissants 4 pk', zone: 'Ambient', cost: 26.40},
+  mfn: {n: 'Blueberry Muffins 4 pk', zone: 'Ambient', cost: 23.40}, tort: {n: 'Flour Tortillas 10 ct', zone: 'Ambient', cost: 15.60},
+  pita: {n: 'Pita Bread 6 ct', zone: 'Ambient', cost: 16.80},
+  chk: {n: 'Chicken Thighs', zone: 'Cooler', cost: 46.00}, beef: {n: 'Ground Beef 80/20 5 lb', zone: 'Cooler', cost: 62.00},
+  salm: {n: 'Salmon Fillets', zone: 'Cooler', cost: 118.00}, peas: {n: 'Frozen Peas 2 lb', zone: 'Freezer', cost: 15.20},
+  piz: {n: 'Frozen Pizza 12 in', zone: 'Freezer', cost: 32.50}, tom: {n: 'Canned Tomatoes 28 oz', zone: 'Ambient', cost: 19.80},
+  pas: {n: 'Spaghetti 1 lb', zone: 'Ambient', cost: 14.40}, oil: {n: 'Olive Oil 1 L', zone: 'Ambient', cost: 64.00},
+  rice: {n: 'Jasmine Rice 5 lb', zone: 'Ambient', cost: 28.80}, cer: {n: 'Oat Cereal 18 oz', zone: 'Ambient', cost: 31.20},
+  cof: {n: 'Ground Coffee 24 oz', zone: 'Ambient', cost: 72.00}, pap: {n: 'Paper Towels 6 roll', zone: 'Ambient', cost: 33.00}
+};
+const L = (id, cases, reason, cost) => ({id, cases, cost: cost ?? ITEMS[id].cost, reason});
+function seed() {
+  return {
+    prs: [
+      {id: 'PR-0414', vendor: 'Riverside Bakery (DSD)', src: 'DSD', conf: 'LOW', cutoff: '10:00', why: 'Low confidence: holiday weekend, sales outside normal range', status: 'Pending', lines: [
+        L('sour', 4, 'Forecast 46 loaves to Monday, holiday weekend lift', 25.70), L('wht', 6, 'Forecast plus safety stock'), L('bag', 3, 'Forecast plus safety stock'),
+        L('rye', 2, 'Capped to 3-day shelf life'), L('bun', 5, 'Holiday weekend grilling lift'), L('crs', 2, 'Capped to 2-day shelf life'),
+        L('mfn', 2, 'Forecast plus safety stock'), L('tort', 3, 'Forecast plus safety stock'), L('pita', 2, 'Forecast plus safety stock')]},
+      {id: 'PR-0413', vendor: 'Hillside Dairy (DSD)', src: 'DSD', conf: 'LOW', cutoff: '11:30', why: 'Low confidence: Greek Yogurt 32 oz has 5 weeks of sales history', status: 'Pending', lines: [
+        L('milk2', 24, 'Forecast 92 units to Thursday plus safety stock'), L('yog', 12, 'New size, only 5 weeks of history'), L('cott', 8, 'Forecast plus safety stock'),
+        L('wmilk', 10, 'Forecast plus safety stock'), L('butr', 4, 'Baking promotion this week'), L('ched', 3, 'Forecast plus safety stock')]},
+      {id: 'PR-0412', vendor: 'Regional DC', src: 'DC', conf: 'HIGH', cutoff: '14:00', why: 'Over the $5,000 approval limit', status: 'Pending', lines: [
+        L('chk', 20, 'Forecast plus safety stock, 4-day shelf life cap'), L('beef', 15, 'Grilling weekend promotion'), L('salm', 6, 'Capped to 3-day shelf life'),
+        L('peas', 25, 'Forecast plus safety stock'), L('piz', 18, 'Promotion: 2 for $10'), L('tom', 30, 'Weekly order day, below target'),
+        L('pas', 25, 'Weekly order day, below target'), L('oil', 10, 'Weekly order day, below target'), L('rice', 12, 'Weekly order day, below target'),
+        L('cer', 20, 'Forecast plus safety stock'), L('cof', 10, 'Forecast plus safety stock'), L('pap', 14, 'Weekly order day, below target')]}
+    ],
+    sel: 'PR-0414', decisions: [], poSeq: 100511,
+    rc: {po: 'PO-100482', vendor: 'Regional DC', invoice: null, submitted: false, lines: [
+      {id: 'beef', ordered: 6, cost: 62.00, counted: '', refused: 0, temp: '', exp: '', why: ''},
+      {id: 'chk', ordered: 8, cost: 46.00, counted: '', refused: 0, temp: '', exp: '', why: ''},
+      {id: 'peas', ordered: 10, cost: 15.20, counted: '', refused: 0, temp: '', exp: '', why: ''},
+      {id: 'piz', ordered: 6, cost: 32.50, counted: '', refused: 0, temp: '', exp: '', why: ''},
+      {id: 'tom', ordered: 8, cost: 19.80, counted: '', refused: 0, temp: '', exp: '', why: ''}]},
+    invoice: {no: 'INV-77310', lines: {beef: [6, 62.00], chk: [8, 46.00], peas: [10, 15.20], piz: [6, 32.50], tom: [8, 20.60]}},
+    match: null, ex: [], tasks: [],
+    locs: {
+      'C-02-01': {zone: 'Cooler', cap: 12, home: 'beef', stock: [{id: 'beef', q: 3, exp: '2026-12-10'}]},
+      'C-02-02': {zone: 'Cooler', cap: 12, stock: []},
+      'C-03-05': {zone: 'Cooler', cap: 10, home: 'chk', stock: [{id: 'chk', q: 2, exp: '2026-12-09'}]},
+      'F-01-01': {zone: 'Freezer', cap: 12, home: 'peas', stock: [{id: 'peas', q: 8, exp: '2027-05-30'}]},
+      'F-01-04': {zone: 'Freezer', cap: 14, home: 'piz', stock: [{id: 'piz', q: 4, exp: '2027-03-15'}]},
+      'F-02-01': {zone: 'Freezer', cap: 16, stock: []},
+      'A-07-04': {zone: 'Ambient', cap: 20, home: 'tom', stock: [{id: 'tom', q: 5, exp: '2028-06-01'}]}
+    },
+    cc: [
+      {id: 'yog', loc: 'C-04-02', sys: 18, count: '', recount: '', status: 'Open', sugg: null, reason: ''},
+      {id: 'oil', loc: 'A-03-02', sys: 24, count: '', recount: '', status: 'Open', sugg: null, reason: ''},
+      {id: 'salm', loc: 'C-03-01', sys: 10, count: '', recount: '', status: 'Open', sugg: null, reason: ''}
+    ],
+    log: [
+      {t: '02:05', uc: 'UC-02 Monitor Stock Levels', out: {low_stock_list: [{item_id: 'milk2', on_hand: 31, on_order: 0, reorder_point: 36, reason: 'AT_REORDER_POINT'}, {item_id: 'tom', on_hand: 22, on_order: 0, reorder_point: 18, reason: 'ORDER_DAY_DUE'}], data_warning: 'NONE'}},
+      {t: '02:07', uc: 'UC-03 Forecast Demand', out: {forecasts: [{item_id: 'yog', forecast_units: 64, confidence: 'LOW', factors: ['SALES_TREND', 'PROMOTION'], note: 'Only 5 weeks of sales history for the new 32 oz size.'}, {item_id: 'sour', forecast_units: 46, confidence: 'LOW', factors: ['HOLIDAY', 'SALES_TREND'], note: 'Last 7 days are far above the normal range ahead of the holiday.'}]}},
+      {t: '02:09', uc: 'UC-04 Generate Purchase Request', out: {requests: [{vendor_id: 'Hillside Dairy (DSD)', lines: [{item_id: 'yog', order_cases: 12, order_units: 72, reason: 'New size, only 5 weeks of history', confidence: 'LOW'}]}], flags: [{item_id: 'crs', issue: 'Capped by 2-day shelf life; ordered 2 cases only'}]}}
+    ]
+  };
+}
+let S;
+const KEY = 'freshstock-proto-v1';
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const ai = (uc, out) => { S.log.unshift({t: now(), uc, out}); };
+
+/* ---------- approvals: UC-06, then UC-07 validateAndSend (15.2) ---------- */
+const prTotal = pr => pr.lines.reduce((s, l) => s + l.cases * l.cost, 0);
+function renderApprovals() {
+  const pend = S.prs.filter(p => p.status === 'Pending').sort((a, b) => a.cutoff.localeCompare(b.cutoff));
+  $('#pr-rows').innerHTML = pend.map(p => `<tr class="row ${p.conf === 'LOW' ? 'att' : ''} ${p.id === S.sel ? 'sel' : ''}" data-pr="${p.id}" tabindex="0">
+    <td class="nw"><b>${p.id}</b></td><td>${esc(p.vendor)}</td><td class="num">${p.lines.length}</td><td class="num">${usd(prTotal(p))}</td>
+    <td><span class="pill ${p.conf === 'LOW' ? 'w' : ''}">${p.conf === 'LOW' ? 'Low' : 'High'}</span></td><td class="num">${p.cutoff}</td><td class="sm">${esc(p.why)}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="mute">Queue is empty. Every request has a decision.</td></tr>';
+  $('#po-rows').innerHTML = S.decisions.map(d => `<tr><td class="num">${d.t}</td><td class="nw">${d.pr}</td><td>${esc(d.dec)}</td><td>${d.po ? `${d.po} <span class="pill ${d.poStatus === 'Held' ? 'w' : 'k'}">${d.poStatus}</span><div class="sm mute">${esc(d.poNote)}</div>` : '<span class="mute">None</span>'}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="mute">No decisions yet.</td></tr>';
+  const p = S.prs.find(x => x.id === S.sel && x.status === 'Pending') || pend[0];
+  if (!p) { $('#pr-detail').innerHTML = '<h3>All done</h3><p class="mute">No requests are waiting. Use Reset demo to start again.</p>'; return; }
+  S.sel = p.id;
+  $('#pr-detail').innerHTML = `<h3>${p.id} detail</h3><div class="sm mute">${esc(p.vendor)} · cutoff ${p.cutoff} · total <b id="pr-tot">${usd(prTotal(p))}</b></div>
+    <ul class="lines">${p.lines.map((l, i) => `<li><span>${esc(ITEMS[l.id].n)}</span><span class="num"><input type="number" min="0" step="1" value="${l.cases}" data-line="${i}" aria-label="Cases of ${esc(ITEMS[l.id].n)}" disabled> cases</span><span class="r">${usd(l.cost)} per case · AI reason: ${esc(l.reason)}</span></li>`).join('')}</ul>
+    <label class="sm mute" for="pr-reason" style="display:block;margin-top:12px">Change or rejection reason</label>
+    <input id="pr-reason" style="width:100%" placeholder="Required for Edit and Reject">
+    <div class="bar"><button class="p" id="pr-ok">Approve</button><button id="pr-edit">Edit</button><button id="pr-no">Reject</button></div><div id="pr-msg"></div>
+    <p class="sm mute" style="margin:12px 0 0">A reminder is sent 2 hours before the vendor cutoff for any request still pending.</p>`;
+}
+function decide(kind) {
+  const p = S.prs.find(x => x.id === S.sel), reason = $('#pr-reason').value.trim(), msg = $('#pr-msg');
+  const editing = !$('#pr-detail input[data-line]').disabled;
+  if ((kind === 'Reject' || editing) && !reason) { msg.innerHTML = '<div class="msg e">Please enter a reason first.</div>'; return; }
+  if (kind === 'Reject') {
+    p.status = 'Cancelled';
+    S.decisions.unshift({t: now(), pr: p.id, dec: `Rejected by Store Manager: ${reason}`});
+  } else {
+    if (editing) document.querySelectorAll('#pr-detail input[data-line]').forEach(inp => { p.lines[+inp.dataset.line].cases = Math.max(0, Math.round(+inp.value || 0)); });
+    p.status = 'Approved';
+    const po = 'PO-' + (S.poSeq++);
+    const flags = p.lines.filter(l => Math.abs(l.cost - ITEMS[l.id].cost) / ITEMS[l.id].cost > COST_HOLD)
+      .map(l => ({item_id: l.id, item_file_cost: ITEMS[l.id].cost, request_cost: l.cost}));
+    const hold = flags.length > 0;
+    ai('UC-07 Create and Send Purchase Order', {po_lines: p.lines.filter(l => l.cases > 0).map(l => ({item_id: l.id, source: p.src, vendor_id: p.vendor, quantity: l.cases, unit_cost: ITEMS[l.id].cost})),
+      cost_flags: flags, hold_for_manager: hold,
+      vendor_message: hold ? '' : `Hello ${p.vendor.replace(' (DSD)', '')} team, please find purchase order ${po} for delivery tomorrow before 7:00 AM: ${p.lines.filter(l => l.cases > 0).map(l => `${ITEMS[l.id].n} x ${l.cases} cases`).join(', ')}. Thank you, GreenBasket Market Store 014.`});
+    const f = flags[0];
+    S.decisions.unshift({t: now(), pr: p.id, dec: editing ? `Edited and approved: ${reason}` : 'Approved by Store Manager', po, poStatus: hold ? 'Held' : 'Sent',
+      poNote: hold ? `${ITEMS[f.item_id].n}: ${usd(f.request_cost)} vs item file ${usd(f.item_file_cost)} (${((f.request_cost / f.item_file_cost - 1) * 100).toFixed(1)}%), more than 5%. Manager alerted, nothing sent.` : (p.src === 'DC' ? 'Sent by EDI to the DC' : 'Sent by email with the AI-drafted message')});
+  }
+  save(); render();
+}
+
+/* ---------- receiving: UC-09 ---------- */
+const isCold = id => ITEMS[id].zone !== 'Ambient';
+const limit = id => ITEMS[id].zone === 'Freezer' ? FROZEN : CHILL;
+function renderReceive() {
+  const rc = S.rc;
+  $('#rc-sub').textContent = `${rc.po} | ${rc.vendor}`;
+  $('#rc-lines').innerHTML = rc.lines.map((l, i) => {
+    const hot = isCold(l.id) && l.temp !== '' && +l.temp > limit(l.id);
+    return `<div class="card ${hot || l.refused > 0 ? 'att' : ''}"><h4><span>${esc(ITEMS[l.id].n)}</span><span class="pill">${ITEMS[l.id].zone}</span></h4>
+      <div class="grid2">
+        <label>Ordered<input value="${l.ordered}" disabled></label>
+        <label>Counted<input type="number" min="0" data-i="${i}" data-f="counted" value="${l.counted}" ${rc.submitted ? 'disabled' : ''}></label>
+        ${isCold(l.id) ? `<label>Temp (°F, limit ${limit(l.id)})<input type="number" step="1" data-i="${i}" data-f="temp" value="${l.temp}" ${rc.submitted ? 'disabled' : ''}></label>` : '<label>Temp<input value="Not needed" disabled></label>'}
+        <label>Expiry<input type="date" data-i="${i}" data-f="exp" value="${l.exp}" ${rc.submitted ? 'disabled' : ''}></label>
+        <label>Refused cases<input type="number" min="0" data-i="${i}" data-f="refused" value="${l.refused}" ${rc.submitted ? 'disabled' : ''}></label>
+        <label>Refusal reason<select data-i="${i}" data-f="why" ${rc.submitted ? 'disabled' : ''}>${['', 'Over temperature', 'Damaged', 'Too close to expiry'].map(o => `<option ${o === l.why ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+      </div>
+      ${l.refused > 0 ? `<div class="sm" style="margin-top:6px">Photo: <b>${l.photo ? 'attached' : 'needed'}</b> ${rc.submitted || l.photo ? '' : `<button data-photo="${i}" style="min-height:32px;margin-left:6px">Take photo</button>`}</div>` : ''}
+      ${hot ? `<div class="sm" style="color:var(--red);margin-top:4px">Over the ${limit(l.id)}°F limit: refuse and take a photo.</div>` : ''}</div>`;
+  }).join('');
+  $('#rc-inv').textContent = rc.invoice ? `Invoice ${rc.invoice} scanned` : 'Scan invoice';
+  $('#rc-inv').disabled = !!rc.invoice || rc.submitted; $('#rc-submit').disabled = rc.submitted; $('#rc-sample').disabled = rc.submitted;
+  renderMatch();
+}
+function setField(i, f, v) {
+  const l = S.rc.lines[i];
+  l[f] = (f === 'exp' || f === 'why') ? v : (v === '' ? '' : Math.max(f === 'temp' ? -40 : 0, Math.round(+v)));
+  if (f === 'temp' && l.temp !== '' && l.temp > limit(l.id)) { l.refused = +l.counted || 0; l.why = 'Over temperature'; }
+  if (f === 'refused') l.refused = +l.refused || 0;
+  save(); renderReceive();
+}
+function receiveSubmit() {
+  const rc = S.rc, msg = $('#rc-msg');
+  const miss = rc.lines.find(l => l.counted === '' || (isCold(l.id) && l.temp === '') || !l.exp);
+  const nophoto = rc.lines.find(l => l.refused > 0 && (!l.photo || !l.why));
+  const toomany = rc.lines.find(l => l.refused > +l.counted);
+  const err = !rc.invoice ? 'Scan the invoice first.' : miss ? `Finish ${ITEMS[miss.id].n}: count, temperature and expiry are needed.` :
+    toomany ? `${ITEMS[toomany.id].n}: refused is more than counted.` : nophoto ? `${ITEMS[nophoto.id].n}: refused lines need a reason and a photo.` : '';
+  if (err) { msg.innerHTML = `<div class="msg e">${err}</div>`; return; }
+  rc.submitted = true; msg.innerHTML = '<div class="msg">Receiving record saved. Three-way match is running.</div>';
+  threeWayMatch(); save(); render();
+}
+
+/* ---------- three-way match (15.3), classify (15.4) ---------- */
+function threeWayMatch() {
+  const rc = S.rc, res = [], expl = [];
+  rc.lines.forEach(l => {
+    const inv = S.invoice.lines[l.id], acc = +l.counted - l.refused;
+    const pct = Math.abs(inv[1] - l.cost) / l.cost;
+    const ok = acc === l.ordered && inv[0] === acc && pct <= MATCH_COST;
+    const r = {id: l.id, ordered: l.ordered, counted: +l.counted, refused: l.refused, accepted: acc, invQty: inv[0], invCost: inv[1], poCost: l.cost, pct, ok};
+    if (!ok) {
+      r.text = l.refused > 0 ? `${inv[0]} cases invoiced, ${acc} accepted, ${l.refused} refused (${l.why.toLowerCase()}${l.why === 'Over temperature' ? `, ${l.temp}°F against a ${limit(l.id)}°F limit` : ''}).`
+        : inv[0] > acc ? `${inv[0]} cases invoiced, ${acc} received and accepted, so ${inv[0] - acc} short.`
+        : pct > MATCH_COST ? `Invoice price ${usd(inv[1])} per case is ${(pct * 100).toFixed(1)}% above the PO price of ${usd(l.cost)}. Quantities match.`
+        : `Ordered ${l.ordered}, accepted ${acc}.`;
+      expl.push({item_id: l.id, text: r.text});
+    }
+    res.push(r);
+    if (acc > 0) assignLocation(l, acc);
+  });
+  if (expl.length) ai('UC-10 mismatch explanation (supporting prompt)', {explanations: expl});
+  S.match = {t: now(), res, status: res.every(r => r.ok) ? 'Matched' : 'On Hold'};
+  res.filter(r => !r.ok).forEach(r => classify(r));
+}
+function classify(r) {
+  let type, amt, calc;
+  if (r.refused > 0) { type = 'DAMAGE'; amt = r.refused * r.poCost; calc = `${r.refused} refused x ${usd(r.poCost)} PO cost`; }
+  else if (r.invQty > r.accepted) { type = 'SHORTAGE'; amt = (r.invQty - r.accepted) * r.invCost; calc = `(${r.invQty} invoiced - ${r.accepted} accepted) x ${usd(r.invCost)}`; }
+  else if (r.pct > MATCH_COST) { type = 'PRICE_DIFFERENCE'; amt = (r.invCost - r.poCost) * r.invQty; calc = `(${usd(r.invCost)} - ${usd(r.poCost)}) x ${r.invQty} invoiced`; }
+  amt = Math.round(amt * 100) / 100;
+  const review = amt > CLAIM_LIMIT;
+  const msg = `Hello Regional DC claims team, for ${S.rc.po} and invoice ${S.invoice.no} we request a credit of ${usd(amt)} for ${ITEMS[r.id].n}: ${r.text} Calculation: ${calc} = ${usd(amt)}.${type === 'DAMAGE' ? ' Photos are attached to the receiving record.' : ''} Thank you, GreenBasket Market Store 014.`;
+  ai('UC-11 Handle Delivery Exception', {exception_type: type, claim_amount: amt, claim_message: msg, needs_manager_review: review, confidence: 'HIGH'});
+  S.ex.push({id: 'EX-' + (5201 + S.ex.length), item: r.id, type, amt, calc, msg, status: review ? 'Needs manager review' : 'Claim sent', follow: 0, note: review ? '' : `Sent automatically at ${now()} (under the $250 limit).`});
+}
+function renderMatch() {
+  const m = S.match;
+  if (!m) { $('#match').innerHTML = '<p class="mute">Submit the receiving record to run the match.</p>'; return; }
+  $('#match').innerHTML = `<p>Invoice ${S.invoice.no}: <span class="pill ${m.status === 'Matched' ? 'k' : 'w'}">${m.status}</span> <span class="sm mute">at ${m.t}${m.status === 'Matched' ? ', sent to Accounts Payable' : ', held until the exceptions are settled'}</span></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th class="num">PO</th><th class="num">Accepted</th><th class="num">Invoiced</th><th class="num">Cost diff</th><th>Result</th></tr></thead><tbody>
+  ${m.res.map(r => `<tr class="${r.ok ? '' : 'att'}"><td>${esc(ITEMS[r.id].n)}${r.ok ? '' : `<div class="sm">AI: ${esc(r.text)}</div>`}</td><td class="num">${r.ordered}</td><td class="num">${r.accepted}</td><td class="num">${r.invQty}</td><td class="num">${(r.pct * 100).toFixed(1)}%</td><td>${r.ok ? '<span class="pill k">Matched</span>' : '<span class="pill w">Mismatched</span>'}</td></tr>`).join('')}
+  </tbody></table></div><p class="sm mute">Accepted stock was posted to the inventory file and put away tasks were created. Mismatched lines opened exceptions (see Exceptions and claims).</p>`;
+}
+
+/* ---------- exceptions: UC-11 ---------- */
+function renderExceptions() {
+  if (!S.ex.length) { $('#ex-list').innerHTML = '<p class="mute">No exceptions yet. Receive the sample delivery first.</p>'; return; }
+  $('#ex-list').innerHTML = `<div class="split" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${S.ex.map((x, i) => `
+    <div class="panel" style="${x.status === 'Needs manager review' ? 'background:var(--gt);border-color:var(--gold)' : ''}">
+      <h3>${x.id} · ${esc(ITEMS[x.item].n)}</h3>
+      <p style="margin:4px 0"><span class="pill">${x.type.replace('_', ' ')}</span> <b class="num">${usd(x.amt)}</b> <span class="pill ${x.status === 'Closed' || x.status === 'Written off' ? 'k' : 'w'}">${x.status}</span></p>
+      <div class="sm mute">${esc(x.calc)}</div>
+      <div class="msg"><b class="sm">AI-drafted claim</b><br>${esc(x.msg)}</div>
+      ${x.note ? `<div class="sm mute" style="margin-top:8px">${esc(x.note)}</div>` : ''}
+      <div class="bar">${x.status === 'Needs manager review' ? `<button class="p" data-ex="send" data-i="${i}">Approve and send</button><button data-ex="off" data-i="${i}">Write off</button>`
+        : x.status === 'Claim sent' ? `<button class="p" data-ex="credit" data-i="${i}">Record vendor credit</button><button data-ex="follow" data-i="${i}">No reply in 3 days</button>` : ''}</div>
+    </div>`).join('')}</div>`;
+}
+function exAction(kind, i) {
+  const x = S.ex[i];
+  if (kind === 'send') { x.status = 'Claim sent'; x.note = `Approved by Store Manager and sent at ${now()}.`; }
+  if (kind === 'off') { x.status = 'Written off'; x.note = 'Store Manager chose not to file. Written off with reason: amount not worth a claim.'; }
+  if (kind === 'credit') { x.status = 'Closed'; x.note = `Credit note for ${usd(x.amt)} recorded and sent to Accounts Payable at ${now()}.`; }
+  if (kind === 'follow') {
+    x.follow++;
+    ai('UC-11 follow up', {followup_message: `Hello Regional DC claims team, this is follow up number ${x.follow} on claim ${x.id} for ${usd(x.amt)}, sent on ${S.match.t}. Could you confirm when the credit will be issued? Thank you.`});
+    x.note = x.follow >= 2 ? `Second follow up sent. Store Manager alerted at ${now()}.` : `Follow up 1 drafted by the AI and sent at ${now()}.`;
+  }
+  if (S.ex.every(e => e.status === 'Closed' || e.status === 'Written off') && S.match) { S.match.status = 'Matched'; }
+  save(); render();
+}
+
+/* ---------- put away (15.5) ---------- */
+function free(loc) { const L = S.locs[loc]; return L.cap - L.stock.reduce((s, x) => s + x.q, 0); }
+function assignLocation(line, q) {
+  const id = line.id, zone = ITEMS[id].zone, home = Object.keys(S.locs).find(k => S.locs[k].home === id);
+  let chosen, overflow = false;
+  if (home && S.locs[home].zone === zone && free(home) >= q) chosen = home;
+  else {
+    const cands = Object.keys(S.locs).filter(k => S.locs[k].zone === zone && free(k) >= q && k !== home);
+    if (!cands.length) { S.tasks.push({id, q, loc: null, note: 'No location has space. Store Manager alerted.', status: 'Blocked'}); return; }
+    const holding = cands.filter(k => S.locs[k].stock.some(s => s.id === id));
+    chosen = (holding.length ? holding : cands).sort((a, b) => free(b) - free(a))[0];
+    overflow = !holding.length;
+  }
+  const older = S.locs[chosen].stock.find(s => s.id === id);
+  let note = overflow ? `Overflow location used (home ${home} has ${free(home)} free).` : '';
+  if (older) note += (line.exp < older.exp ? ' Place in front of older stock (FEFO).' : ' Place behind existing stock (FEFO).');
+  S.tasks.push({id, q, exp: line.exp, loc: chosen, note: note.trim(), status: 'Open', err: ''});
+}
+function renderPutaway() {
+  if (!S.tasks.length) { $('#pa-list').innerHTML = '<p class="mute" style="padding:12px 4px">No tasks yet. Tasks appear after a delivery is received and matched.</p>'; return; }
+  const rank = z => z === 'Ambient' ? 1 : 0;
+  const order = S.tasks.map((t, i) => i).sort((a, b) => rank(ITEMS[S.tasks[a].id].zone) - rank(ITEMS[S.tasks[b].id].zone));
+  $('#pa-list').innerHTML = order.map(i => { const t = S.tasks[i]; return `<div class="card ${t.note.includes('Overflow') ? 'att' : ''} ${t.status === 'Done' ? 'done' : ''}">
+    <h4><span>${esc(ITEMS[t.id].n)} x ${t.q}</span><span class="pill ${t.status === 'Done' ? 'k' : ''}">${t.status}</span></h4>
+    <div>Go to: <b>${ITEMS[t.id].zone} ${t.loc || ''}</b></div>${t.note ? `<div class="sm" style="font-style:italic">${esc(t.note)}</div>` : ''}
+    ${t.status === 'Open' ? `<div class="bar"><input data-scan="${i}" placeholder="Scan label" aria-label="Location label for ${esc(ITEMS[t.id].n)}" style="flex:1;min-width:120px"><button class="p" data-ok="${i}">Confirm</button></div>
+      <div class="sm mute" style="margin-top:4px">Demo: <a href="#putaway" data-fill="${i}" data-v="${t.loc}">use correct label</a> · <a href="#putaway" data-fill="${i}" data-v="A-01-01">use wrong label</a></div>` : ''}
+    ${t.err ? `<div class="msg e">${esc(t.err)}</div>` : ''}</div>`; }).join('');
+}
+function confirmScan(i) {
+  const t = S.tasks[i], v = document.querySelector(`[data-scan="${i}"]`).value.trim().toUpperCase();
+  if (v !== t.loc) { t.err = `Wrong label ${v || '(empty)'}. This item goes to ${t.loc}. Please rescan.`; }
+  else { t.err = ''; t.status = 'Done'; const L = S.locs[t.loc], old = L.stock.find(s => s.id === t.id); old ? old.q += t.q : L.stock.push({id: t.id, q: t.q, exp: t.exp}); }
+  save(); render();
+}
+
+/* ---------- cycle count (15.6) ---------- */
+const tol = sys => Math.max(1, Math.ceil(sys * 0.02));
+const SUGG = {oil: ['THEFT', 'Sales and receipts do not explain 3 missing bottles of a high-value item.', 'LOW'], salm: ['SPOILAGE', '2 cases were logged near expiry on Dec 5 and were not written off.', 'HIGH'], yog: ['RECEIVING_ERROR', 'Last delivery was posted as 12 cases but the invoice shows 11.', 'LOW']};
+function renderCount() {
+  $('#cc-rows').innerHTML = S.cc.map((c, i) => {
+    const step = c.status === 'Recount needed' ? `Recount, tolerance ${tol(c.sys)}` : c.status === 'Adjustment pending' ?
+      `AI suggests <b>${c.sugg[0]}</b> (${c.sugg[2]}): ${esc(c.sugg[1])}<div class="bar"><select data-rc="${i}" aria-label="Reason code">${['SPOILAGE', 'THEFT', 'DAMAGE', 'RECEIVING_ERROR'].map(o => `<option ${o === c.sugg[0] ? 'selected' : ''}>${o}</option>`).join('')}</select><button class="p" data-adj="${i}">Approve adjustment</button></div>` :
+      c.status === 'Posted' ? `Posted ${c.change > 0 ? '+' : ''}${c.change} with reason ${c.reason}` : c.status === 'Confirmed' ? 'No change' : `Enter count, tolerance ${tol(c.sys)}`;
+    return `<tr class="${c.status === 'Adjustment pending' || c.status === 'Recount needed' ? 'att' : ''}"><td>${esc(ITEMS[c.id].n)}</td><td class="nw">${c.loc}</td><td class="num">${c.sys}</td>
+      <td><input type="number" min="0" data-cc="${i}" data-f="count" value="${c.count}" style="width:80px" ${c.status === 'Open' ? '' : 'disabled'}></td>
+      <td><input type="number" min="0" data-cc="${i}" data-f="recount" value="${c.recount}" style="width:80px" ${c.status === 'Recount needed' ? '' : 'disabled'}></td>
+      <td><span class="pill ${c.status === 'Confirmed' || c.status === 'Posted' ? 'k' : c.status === 'Open' ? '' : 'w'}">${c.status}</span></td><td class="sm">${step}</td></tr>`;
+  }).join('');
+}
+function evaluate(i) {
+  const c = S.cc[i];
+  if (c.status === 'Open' && c.count !== '') { c.status = Math.abs(c.count - c.sys) <= tol(c.sys) ? 'Confirmed' : 'Recount needed'; }
+  else if (c.status === 'Recount needed' && c.recount !== '') {
+    const v = c.recount - c.sys;
+    if (Math.abs(v) <= tol(c.sys)) c.status = 'Confirmed';
+    else { c.status = 'Adjustment pending'; c.change = v; c.sugg = SUGG[c.id]; ai('UC-13 count reason (supporting prompt)', {suggested_reason: c.sugg[0], explanation: c.sugg[1], confidence: c.sugg[2]}); }
+  }
+  save(); render();
+}
+
+/* ---------- log, nav, events ---------- */
+function renderLog() {
+  $('#log').innerHTML = S.log.map((e, i) => `<details class="log" ${i === 0 ? 'open' : ''}><summary><b>${esc(e.uc)}</b><span class="sm mute">${e.t}</span></summary><pre>${esc(JSON.stringify(e.out, null, 2))}</pre></details>`).join('');
+}
+function badges() {
+  const set = (id, n) => { $(id).textContent = n || ''; $(id).style.display = n ? '' : 'none'; };
+  set('#c-approvals', S.prs.filter(p => p.status === 'Pending').length);
+  set('#c-exceptions', S.ex.filter(x => x.status === 'Needs manager review').length);
+  set('#c-putaway', S.tasks.filter(t => t.status === 'Open').length);
+}
+const ROLE = {approvals: 'Store Manager', receive: 'Receiving Clerk', exceptions: 'Store Manager', putaway: 'Stock Associate', count: 'Stock Associate', 'ai-log': 'Audit view'};
+function route() {
+  const v = (location.hash || '#approvals').slice(1), view = ROLE[v] ? v : 'approvals';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  $('#who').textContent = ROLE[view];
+}
+function render() { renderApprovals(); renderReceive(); renderExceptions(); renderPutaway(); renderCount(); renderLog(); badges(); }
+
+document.addEventListener('click', e => {
+  const t = e.target, row = t.closest('tr[data-pr]');
+  if (row) { S.sel = row.dataset.pr; save(); renderApprovals(); return; }
+  if (t.id === 'pr-ok') decide('Approve');
+  if (t.id === 'pr-no') decide('Reject');
+  if (t.id === 'pr-edit') { document.querySelectorAll('#pr-detail input[data-line]').forEach(x => x.disabled = false); $('#pr-msg').innerHTML = '<div class="msg w">Change the case quantities, add a reason, then Approve.</div>'; }
+  if (t.id === 'rc-sample') {
+    const s = {beef: [6, 37, '2026-12-14'], chk: [8, 44, '2026-12-11'], peas: [9, 0, '2027-06-20'], piz: [6, -2, '2027-04-02'], tom: [8, '', '2028-09-01']};
+    S.rc.lines.forEach(l => { [l.counted, l.temp, l.exp] = s[l.id]; l.refused = 0; l.why = ''; if (isCold(l.id) && l.temp > limit(l.id)) { l.refused = l.counted; l.why = 'Over temperature'; } });
+    save(); renderReceive();
+  }
+  if (t.dataset.photo !== undefined) { S.rc.lines[+t.dataset.photo].photo = true; save(); renderReceive(); }
+  if (t.id === 'rc-inv') { S.rc.invoice = S.invoice.no; save(); renderReceive(); }
+  if (t.id === 'rc-submit') receiveSubmit();
+  if (t.dataset.ex) exAction(t.dataset.ex, +t.dataset.i);
+  if (t.dataset.fill !== undefined) { e.preventDefault(); document.querySelector(`[data-scan="${t.dataset.fill}"]`).value = t.dataset.v; }
+  if (t.dataset.ok !== undefined) confirmScan(+t.dataset.ok);
+  if (t.id === 'cc-sample') { const s = {yog: [18, ''], oil: [21, 21], salm: [8, 8]}; S.cc.forEach(c => { if (c.status === 'Open') c.count = s[c.id][0]; }); S.cc.forEach((c, i) => evaluate(i)); S.cc.forEach(c => { if (c.status === 'Recount needed') c.recount = s[c.id][1]; }); S.cc.forEach((c, i) => evaluate(i)); }
+  if (t.dataset.adj !== undefined) { const c = S.cc[+t.dataset.adj]; c.reason = document.querySelector(`[data-rc="${t.dataset.adj}"]`).value; c.status = 'Posted'; save(); render(); }
+  if (t.id === 'reset') { S = seed(); save(); render(); }
+});
+document.addEventListener('keydown', e => { const row = e.target.closest && e.target.closest('tr[data-pr]'); if (row && e.key === 'Enter') { S.sel = row.dataset.pr; save(); renderApprovals(); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.f && t.dataset.i !== undefined && t.closest('#rc-lines')) setField(+t.dataset.i, t.dataset.f, t.value);
+  if (t.dataset.cc !== undefined) { const c = S.cc[+t.dataset.cc]; c[t.dataset.f] = t.value === '' ? '' : Math.max(0, Math.round(+t.value)); evaluate(+t.dataset.cc); }
+});
+window.addEventListener('hashchange', route);
+render(); route();
+}
+</script>
+</body>
+</html>
