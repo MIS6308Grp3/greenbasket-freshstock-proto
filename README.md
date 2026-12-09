@@ -4,7 +4,7 @@
 
 FreshStock is a proposed agentic AI-assisted inventory system for GreenBasket Market, a fictional 40,000 sq ft supermarket with about 25,000 SKUs. This repository holds the working prototype we built for our MIS 6308 (Fall 2026) class project.
 
-**Live demo:** https://YOUR-USERNAME.github.io/freshstock-prototype/
+**Live demo:** https://mis6308grp3.github.io/greenbasket-freshstock-proto/
 
 The prototype is a single web page (HTML, CSS and plain JavaScript, no framework). It runs in any modern browser, needs no login or install, and uses sample data for one store.
 
